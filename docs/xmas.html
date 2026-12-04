@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>圣诞树 · Our Love Story</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="apple-touch-icon" href="favicon.svg">
@@ -10,23 +11,64 @@
 </head>
 <body>
     <div id="xmasContainer">
-        <div id="xmasUI">
-            <div class="xmas-controls-minimal">
-                <button id="resetXmas" title="重置视角">🔄</button>
-                <button id="exportXmas" title="保存图片">📸</button>
+        <canvas id="xmasCanvas"></canvas>
+
+        <!-- WebGL 不可用时的温和降级展示 -->
+        <div id="webglFallback" class="webgl-fallback" hidden>
+            <div class="fallback-card">
+                <div class="fallback-star" aria-hidden="true">✦</div>
+                <p class="fallback-title">冬夜星光静候</p>
+                <p class="fallback-desc">当前浏览器暂不支持 3D 粒子渲染，可点击右上角聆听圣诞音乐，或换用现代浏览器观赏完整圣诞树。</p>
             </div>
         </div>
-        <canvas id="xmasCanvas"></canvas>
-        <audio id="xmasMusic" loop>
+
+        <!-- 右上角极简控制栏 -->
+        <div id="xmasUI">
+            <div class="xmas-controls">
+                <button id="resetXmas" type="button" title="重置视角并重放星尘汇聚" aria-label="重置视角并重放星尘汇聚">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                    </svg>
+                </button>
+                <button id="exportXmas" type="button" title="保存圣诞贺卡" aria-label="保存圣诞贺卡">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                </button>
+                <button id="toggleMusic" type="button" title="音乐开关" aria-label="音乐开关" class="music-off">
+                    <svg class="music-on-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 18V5l12-2v13"/>
+                        <circle cx="6" cy="18" r="3"/>
+                        <circle cx="18" cy="16" r="3"/>
+                    </svg>
+                    <svg class="music-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 18V5l12-2v13"/>
+                        <circle cx="6" cy="18" r="3"/>
+                        <circle cx="18" cy="16" r="3"/>
+                        <line x1="2" y1="2" x2="22" y2="22" stroke-width="2.1"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 背景音乐 -->
+        <audio id="xmasMusic" loop preload="auto">
             <source src="christmas-443109.mp3" type="audio/mpeg">
         </audio>
-        <div id="xmasFooter">
+
+        <!-- 底部祝福语 -->
+        <footer id="xmasFooter">
             <div class="blessing-container">
+                <div class="blessing-subtitle">Merry Christmas</div>
                 <p class="blessing" id="blessingText">愿你的世界充满光芒，圣诞快乐！</p>
+                <p class="interaction-hint" id="interactionHint">拖动旋转 · 轻点绽放星光</p>
             </div>
-        </div>
+        </footer>
     </div>
+
     <script src="js/xmas.js"></script>
 </body>
 </html>
-
