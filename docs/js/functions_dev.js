@@ -4,12 +4,12 @@ var clientWidth = $(window).width();
 var clientHeight = $(window).height();
 var offsetX, offsetY;
 
-// 统一的圣诞展示时间配置与判断
+// 统一的圣诞展示时间配置与判断（12月6日-26日）
 var ChristmasConfig = {
 	startMonth: 11, // 12月（0-11）
-	startDay: 20,
+	startDay: 6,
 	endMonth: 11,   // 同月
-	endDay: 27
+	endDay: 26
 };
 
 function isChristmasPeriod(date) {
