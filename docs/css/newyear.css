@@ -1,0 +1,412 @@
+/* ============================================
+   New Year Scene · 黑金星夜跨年烟花
+   ============================================ */
+
+:root {
+    --sky-top: #030611;
+    --sky-mid: #080f24;
+    --sky-horizon: #131b33;
+    --gold-bright: #ffeab3;
+    --gold-warm: #f2c464;
+    --gold-deep: #d6983a;
+    --rose-gold: #f5a6b8;
+    --gold-border: rgba(242, 196, 100, 0.32);
+    --text-white: #fffaf0;
+}
+
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--sky-top);
+    color: var(--text-white);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Songti SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+/* ============================================
+   主容器与 Canvas
+   ============================================ */
+#newyearContainer {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 62%, var(--sky-horizon) 82%, #050a18 100%);
+}
+
+#newyearCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+    touch-action: none;
+    cursor: crosshair;
+}
+
+/* ============================================
+   右上角极简金色 SVG 控件
+   ============================================ */
+#newyearUI {
+    position: fixed;
+    top: calc(20px + env(safe-area-inset-top, 0px));
+    right: calc(20px + env(safe-area-inset-right, 0px));
+    z-index: 100;
+}
+
+.newyear-controls {
+    display: flex;
+    gap: 12px;
+}
+
+.newyear-controls button {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--gold-border);
+    background: rgba(6, 10, 22, 0.56);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--gold-bright);
+    cursor: pointer;
+    transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+}
+
+.newyear-controls button:hover {
+    background: rgba(242, 196, 100, 0.16);
+    border-color: var(--gold-warm);
+    box-shadow: 0 0 18px rgba(242, 196, 100, 0.36);
+    transform: scale(1.08);
+}
+
+.newyear-controls button:active {
+    transform: scale(0.95);
+}
+
+.newyear-controls button:focus-visible {
+    outline: 2px solid var(--gold-warm);
+    outline-offset: 2px;
+}
+
+.newyear-controls button svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+.newyear-controls button.is-active {
+    background: rgba(242, 196, 100, 0.24);
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 20px rgba(242, 196, 100, 0.45);
+}
+
+.newyear-controls button.is-saved {
+    background: rgba(74, 196, 128, 0.26);
+    border-color: rgba(132, 236, 176, 0.8);
+    box-shadow: 0 0 18px rgba(88, 214, 141, 0.4);
+}
+
+#toggleAudio .music-on-icon {
+    display: block;
+}
+
+#toggleAudio .music-off-icon {
+    display: none;
+}
+
+#toggleAudio.music-off .music-on-icon {
+    display: none;
+}
+
+#toggleAudio.music-off .music-off-icon {
+    display: block;
+}
+
+/* ============================================
+   顶部阶段副标题
+   ============================================ */
+#phaseHeader {
+    position: fixed;
+    top: calc(28px + env(safe-area-inset-top, 0px));
+    left: 0;
+    right: 0;
+    z-index: 40;
+    text-align: center;
+    pointer-events: none;
+    padding: 0 72px;
+}
+
+.phase-subtitle {
+    position: relative;
+    display: inline-block;
+    font-family: "Cormorant Garamond", "Baskerville", "Palatino Linotype", Georgia, serif;
+    font-size: clamp(0.9rem, 2.4vw, 1.18rem);
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: 0.34em;
+    color: var(--gold-bright);
+    text-shadow:
+        0 0 14px rgba(242, 196, 100, 0.52),
+        0 0 32px rgba(242, 196, 100, 0.24);
+    padding: 0 18px;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.phase-subtitle::before,
+.phase-subtitle::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 42px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(242, 196, 100, 0.68), transparent);
+}
+
+.phase-subtitle::before {
+    right: 100%;
+    margin-right: 6px;
+}
+
+.phase-subtitle::after {
+    left: 100%;
+    margin-left: 6px;
+}
+
+/* ============================================
+   Countdown Phase 黑金磨砂玻璃倒计时面板
+   ============================================ */
+#countdownOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px 15vh;
+    pointer-events: none;
+}
+
+.countdown-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 26px 34px 28px;
+    border-radius: 24px;
+    border: 1px solid rgba(242, 196, 100, 0.22);
+    background: radial-gradient(ellipse at top, rgba(22, 30, 56, 0.56), rgba(6, 10, 22, 0.5));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow:
+        0 18px 50px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 234, 179, 0.16);
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity 0.75s ease, transform 0.75s ease;
+}
+
+.countdown-panel.is-hidden {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.94);
+    visibility: hidden;
+}
+
+.countdown-target {
+    font-size: clamp(0.85rem, 2.2vw, 1.02rem);
+    font-weight: 400;
+    letter-spacing: 0.28em;
+    color: rgba(255, 234, 179, 0.85);
+    text-shadow: 0 0 12px rgba(242, 196, 100, 0.35);
+}
+
+.countdown-grid {
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 2vw, 16px);
+}
+
+.time-card {
+    min-width: clamp(58px, 14vw, 92px);
+    padding: clamp(10px, 2.4vw, 16px) clamp(8px, 2vw, 14px);
+    border-radius: 16px;
+    border: 1px solid rgba(242, 196, 100, 0.24);
+    background: linear-gradient(180deg, rgba(255, 234, 179, 0.08) 0%, rgba(10, 16, 34, 0.55) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.time-value {
+    font-family: "SF Pro Display", "Helvetica Neue", "Cormorant Garamond", Georgia, serif;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(1.75rem, 6vw, 3.1rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    background: linear-gradient(180deg, #fffdf5 0%, var(--gold-bright) 58%, var(--gold-warm) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 14px rgba(242, 196, 100, 0.42));
+}
+
+.time-label {
+    font-size: clamp(0.7rem, 1.8vw, 0.82rem);
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    color: rgba(255, 234, 179, 0.65);
+}
+
+.time-sep {
+    font-size: clamp(1.3rem, 4vw, 2.1rem);
+    font-weight: 300;
+    color: rgba(242, 196, 100, 0.55);
+    transform: translateY(-10px);
+    animation: sepPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes sepPulse {
+    0%, 100% { opacity: 0.32; }
+    50% { opacity: 0.88; }
+}
+
+/* ============================================
+   底部浪漫祝福语
+   ============================================ */
+#newyearFooter {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    z-index: 50;
+    text-align: center;
+    pointer-events: none;
+    padding: 0 22px;
+}
+
+.blessing-container {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    max-width: 680px;
+}
+
+.blessing {
+    font-size: clamp(1rem, 3vw, 1.38rem);
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    color: var(--text-white);
+    text-shadow:
+        0 0 10px rgba(255, 234, 179, 0.55),
+        0 0 28px rgba(242, 196, 100, 0.3);
+    line-height: 1.6;
+    transition: opacity 0.6s ease;
+    animation: gentleFloat 4.2s ease-in-out infinite;
+}
+
+.interaction-hint {
+    font-size: clamp(0.72rem, 1.8vw, 0.82rem);
+    font-weight: 300;
+    letter-spacing: 0.14em;
+    color: rgba(255, 234, 179, 0.52);
+    transition: opacity 0.8s ease;
+    animation: hintGlow 3.8s ease-in-out infinite;
+}
+
+.interaction-hint.is-faded {
+    opacity: 0.28;
+    animation: none;
+}
+
+@keyframes gentleFloat {
+    0%, 100% {
+        opacity: 0.92;
+        transform: translateY(0);
+    }
+    50% {
+        opacity: 1;
+        transform: translateY(-2px);
+    }
+}
+
+@keyframes hintGlow {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.7; }
+}
+
+/* ============================================
+   响应式适配
+   ============================================ */
+@media (max-width: 768px) {
+    #newyearUI {
+        top: calc(14px + env(safe-area-inset-top, 0px));
+        right: calc(14px + env(safe-area-inset-right, 0px));
+    }
+
+    .newyear-controls {
+        gap: 10px;
+    }
+
+    .newyear-controls button {
+        width: 38px;
+        height: 38px;
+        padding: 9px;
+    }
+
+    #phaseHeader {
+        top: calc(64px + env(safe-area-inset-top, 0px));
+        padding: 0 20px;
+    }
+
+    .phase-subtitle::before,
+    .phase-subtitle::after {
+        width: 24px;
+    }
+
+    .countdown-panel {
+        padding: 20px 16px 22px;
+        border-radius: 20px;
+    }
+
+    #newyearFooter {
+        bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (max-width: 420px) {
+    .phase-subtitle {
+        letter-spacing: 0.22em;
+    }
+
+    .phase-subtitle::before,
+    .phase-subtitle::after {
+        width: 14px;
+    }
+
+    .countdown-grid {
+        gap: 6px;
+    }
+
+    .time-sep {
+        transform: translateY(-8px);
+    }
+
+    .blessing {
+        letter-spacing: 0.1em;
+    }
+}

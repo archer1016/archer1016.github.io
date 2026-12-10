@@ -1,0 +1,100 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>新春祈福 · Our Love Story</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="favicon.svg">
+    <link href="css/spring.css?v=2" rel="stylesheet" type="text/css">
+</head>
+<body>
+    <div id="springContainer">
+        <!-- 主 2D Canvas：盈月祥云、故宫宫灯、漫天孔明灯、多彩国风烟花、游龙瑞气、五层宝塔与河面倒影 -->
+        <canvas id="springCanvas"></canvas>
+
+        <!-- 右上角极简鎏金圆形 SVG 控件 -->
+        <div id="springUI">
+            <div class="spring-controls">
+                <button id="drawFortuneBtn" type="button" title="求一支新春上上签" aria-label="求一支新春上上签">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
+                        <path d="M9 8h6"/>
+                        <path d="M9 12h6"/>
+                        <path d="M10 16h4"/>
+                    </svg>
+                </button>
+                <button id="exportSpring" type="button" title="保存新春贺卡" aria-label="保存新春贺卡">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                </button>
+                <button id="toggleSpringAudio" type="button" title="民乐与氛围音效开关" aria-label="民乐与氛围音效开关" class="music-off">
+                    <svg class="music-on-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 18V5l12-2v13"/>
+                        <circle cx="6" cy="18" r="3"/>
+                        <circle cx="18" cy="16" r="3"/>
+                    </svg>
+                    <svg class="music-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 18V5l12-2v13"/>
+                        <circle cx="6" cy="18" r="3"/>
+                        <circle cx="18" cy="16" r="3"/>
+                        <line x1="2" y1="2" x2="22" y2="22" stroke-width="2.1"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 顶部动态干支生肖抬头 -->
+        <header id="springHeader">
+            <div class="spring-subtitle" id="springSubtitle">丁未 · 羊年大吉</div>
+        </header>
+
+        <!-- 新春上上签朱红鎏金卷轴弹窗 -->
+        <div id="fortuneOverlay" class="fortune-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="fortuneTitle">
+            <div class="fortune-scroll" id="fortuneScroll">
+                <div class="scroll-roller scroll-roller-top" aria-hidden="true"></div>
+                <div class="scroll-paper">
+                    <div class="scroll-inner-border">
+                        <div class="scroll-badge-row">
+                            <span class="fortune-seal">上上签</span>
+                            <span class="fortune-year-tag" id="fortuneYearTag">丁未新春</span>
+                        </div>
+                        <h2 class="fortune-title" id="fortuneTitle">岁岁常欢</h2>
+                        <p class="fortune-poem" id="fortunePoem">灯火阑珊处，岁岁与君同。<br>愿得长如此，年年物候新。</p>
+                        <div class="fortune-divider" aria-hidden="true"><span>✦</span></div>
+                        <p class="fortune-note" id="fortuneNote">所求皆如愿，所行化坦途，今年份的偏爱与平安都归你。</p>
+                        <div class="fortune-actions">
+                            <button id="redrawFortune" type="button" class="btn-secondary">换一支签</button>
+                            <button id="releaseFortuneLantern" type="button" class="btn-primary">化灯祈福</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="scroll-roller scroll-roller-bottom" aria-hidden="true"></div>
+            </div>
+        </div>
+
+        <!-- 底部求签入口与国风浪漫祝福语 -->
+        <footer id="springFooter">
+            <div class="blessing-container">
+                <button id="drawFortunePill" type="button" class="fortune-pill">
+                    <span class="pill-spark" aria-hidden="true">✦</span>
+                    <span>求一支新春上上签</span>
+                    <span class="pill-spark" aria-hidden="true">✦</span>
+                </button>
+                <p class="blessing" id="springBlessing">万家灯火处，岁岁有你在身旁；愿新年胜旧年，欢愉且胜意</p>
+                <p class="interaction-hint" id="springHint">轻点夜空放飞许愿孔明灯 · 点击求签可化御制天灯升空</p>
+            </div>
+        </footer>
+
+        <!-- 东方笛筝配乐（Kevin MacLeod - Ishikari Lore, CC BY 4.0） -->
+        <audio id="springMusic" loop preload="auto">
+            <source src="spring-music.mp3?v=2" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <script src="js/spring.js?v=2"></script>
+</body>
+</html>

@@ -15,7 +15,7 @@
 	<script type="text/javascript" src="js/jquery.js"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 	<script type="text/javascript" src="js/garden.js?v=3"></script>
-    <script type="text/javascript" src="js/functions.js?v=4"></script>
+    <script type="text/javascript" src="js/functions.js?v=6"></script>
 	<!-- <script type="text/javascript" src="js/functions_dev.js?v=3"></script> -->
 </head>
 
@@ -81,14 +81,11 @@
 
 	<script type="text/javascript">
 		$(function () {
-			var isChristmas = (window.isChristmasPeriod && window.isChristmasPeriod(new Date()));
-			var isValentine = (window.isValentinePeriod && window.isValentinePeriod(new Date()));
+			var activeHolidayPage = (window.resolveActiveHolidayPage && window.resolveActiveHolidayPage(new Date()));
 
 			LoveLock.onUnlock(function () {
-				if (isValentine) {
-					window.location.href = "valentine.html";
-				} else if (isChristmas) {
-					window.location.href = "xmas.html";
+				if (activeHolidayPage) {
+					window.location.href = activeHolidayPage;
 				} else {
 					$("#xmasContainer").hide();
 					$("#mainDiv").fadeIn(1000);

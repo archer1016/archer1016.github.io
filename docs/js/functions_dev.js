@@ -22,10 +22,72 @@ function isChristmasPeriod(date) {
 // 导出到全局，便于 index.html 等处调用
 window.isChristmasPeriod = isChristmasPeriod;
 
+// 元旦跨年展示时间配置与判断（12月28日-次年1月3日）
+var NewYearConfig = {
+	startMonth: 11, // 12月（0-11）
+	startDay: 28,
+	endMonth: 0,    // 次年1月
+	endDay: 3
+};
+
+function isNewYearPeriod(date) {
+	var d = date || new Date();
+	var m = d.getMonth();
+	var day = d.getDate();
+	return (m === NewYearConfig.startMonth && day >= NewYearConfig.startDay) ||
+		(m === NewYearConfig.endMonth && day <= NewYearConfig.endDay);
+}
+
+window.isNewYearPeriod = isNewYearPeriod;
+
+var LunarNewYearFallback = {
+	2026: [2, 17], 2027: [2, 6], 2028: [1, 26], 2029: [2, 13], 2030: [2, 3],
+	2031: [1, 23], 2032: [2, 11], 2033: [1, 31], 2034: [2, 19], 2035: [2, 8],
+	2036: [1, 28], 2037: [2, 15], 2038: [2, 4], 2039: [1, 24], 2040: [2, 12]
+};
+
+function getLunarNewYearDate(year) {
+	var exact = LunarNewYearFallback[year];
+	if (exact) return new Date(year, exact[0] - 1, exact[1], 0, 0, 0, 0);
+	if (typeof Intl !== 'undefined' && Intl.DateTimeFormat) {
+		try {
+			var fmt = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', { timeZone: 'Asia/Shanghai', month: 'numeric', day: 'numeric' });
+			for (var m = 0; m <= 1; m++) {
+				for (var d = 1; d <= 31; d++) {
+					var probe = new Date(year, m, d, 12, 0, 0);
+					if (probe.getMonth() !== m) continue;
+					var parts = fmt.formatToParts(probe);
+					var lm = '', ld = '';
+					for (var i = 0; i < parts.length; i++) {
+						if (parts[i].type === 'month') lm = parts[i].value;
+						if (parts[i].type === 'day') ld = parts[i].value;
+					}
+					if ((lm === '正月' || lm === '1') && ld === '1') {
+						return new Date(year, m, d, 0, 0, 0, 0);
+					}
+				}
+			}
+		} catch (_err) {}
+	}
+	return null;
+}
+
+function isLunarNewYearPeriod(date) {
+	var d = date || new Date();
+	var cny = getLunarNewYearDate(d.getFullYear());
+	if (!cny) return false;
+	var cur = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+	var diffDays = Math.round((cur.getTime() - cny.getTime()) / 86400000);
+	return diffDays >= -2 && diffDays <= 5;
+}
+
+window.getLunarNewYearDate = getLunarNewYearDate;
+window.isLunarNewYearPeriod = isLunarNewYearPeriod;
+
 $(function () {
 	function initLoveScene() {
-		// 圣诞场景已独立到 xmas.html，这里仅在圣诞展示期内跳过爱心初始化
-		if (isChristmasPeriod(new Date())) return;
+		// 节日场景已独立，在节日展示期内跳过爱心初始化
+		if (isChristmasPeriod(new Date()) || isNewYearPeriod(new Date()) || isLunarNewYearPeriod(new Date())) return;
 
 		$loveHeart = $("#loveHeart");
 		offsetX = $loveHeart.width() / 2;

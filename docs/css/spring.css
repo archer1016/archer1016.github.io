@@ -1,0 +1,505 @@
+/* ============================================
+   Lunar New Year Scene · 盛世灯会与新春上上签
+   ============================================ */
+
+:root {
+    --sky-top: #090512;
+    --sky-mid: #230a18;
+    --sky-horizon: #4d1520;
+    --gold-bright: #ffebb8;
+    --gold-warm: #f3c25e;
+    --gold-deep: #b87c24;
+    --vermilion: #c92b24;
+    --crimson-dark: #4f0d16;
+    --gold-border: rgba(243, 194, 94, 0.36);
+    --text-white: #fff9ee;
+}
+
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--sky-top);
+    color: var(--text-white);
+    font-family: "Songti SC", "STKaiti", "Noto Serif SC", "PingFang SC", "Microsoft YaHei", serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+#springContainer {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-horizon) 79%, #14050b 100%);
+}
+
+#springCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+    touch-action: none;
+    cursor: pointer;
+}
+
+/* ============================================
+   右上角极简鎏金圆形 SVG 控件
+   ============================================ */
+#springUI {
+    position: fixed;
+    top: calc(20px + env(safe-area-inset-top, 0px));
+    right: calc(20px + env(safe-area-inset-right, 0px));
+    z-index: 100;
+}
+
+.spring-controls {
+    display: flex;
+    gap: 12px;
+}
+
+.spring-controls button {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--gold-border);
+    background: rgba(26, 8, 14, 0.56);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--gold-bright);
+    cursor: pointer;
+    transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+}
+
+.spring-controls button:hover {
+    background: rgba(201, 43, 36, 0.3);
+    border-color: var(--gold-warm);
+    box-shadow: 0 0 18px rgba(243, 194, 94, 0.42);
+    transform: scale(1.08);
+}
+
+.spring-controls button:active {
+    transform: scale(0.95);
+}
+
+.spring-controls button:focus-visible {
+    outline: 2px solid var(--gold-warm);
+    outline-offset: 2px;
+}
+
+.spring-controls button svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+.spring-controls button.is-saved {
+    background: rgba(74, 196, 128, 0.28);
+    border-color: rgba(132, 236, 176, 0.8);
+    box-shadow: 0 0 18px rgba(88, 214, 141, 0.4);
+}
+
+#toggleSpringAudio .music-on-icon { display: block; }
+#toggleSpringAudio .music-off-icon { display: none; }
+#toggleSpringAudio.music-off .music-on-icon { display: none; }
+#toggleSpringAudio.music-off .music-off-icon { display: block; }
+
+/* ============================================
+   顶部动态干支生肖副标题
+   ============================================ */
+#springHeader {
+    position: fixed;
+    top: calc(28px + env(safe-area-inset-top, 0px));
+    left: 0;
+    right: 0;
+    z-index: 40;
+    text-align: center;
+    pointer-events: none;
+    padding: 0 72px;
+}
+
+.spring-subtitle {
+    position: relative;
+    display: inline-block;
+    font-size: clamp(0.98rem, 2.5vw, 1.28rem);
+    font-weight: 500;
+    letter-spacing: 0.36em;
+    color: var(--gold-bright);
+    text-shadow:
+        0 0 14px rgba(243, 194, 94, 0.58),
+        0 0 32px rgba(201, 43, 36, 0.46);
+    padding: 0 18px;
+}
+
+.spring-subtitle::before,
+.spring-subtitle::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 38px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(243, 194, 94, 0.72), transparent);
+}
+
+.spring-subtitle::before { right: 100%; margin-right: 6px; }
+.spring-subtitle::after { left: 100%; margin-left: 6px; }
+
+/* ============================================
+   朱红撒金中式上上签卷轴弹窗（Fortune Scroll）
+   ============================================ */
+.fortune-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(8, 2, 6, 0.52);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    animation: overlayFadeIn 0.32s ease;
+}
+
+.fortune-overlay[hidden] {
+    display: none;
+}
+
+@keyframes overlayFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.fortune-scroll {
+    width: min(370px, 90vw);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: center center;
+    animation: scrollUnfurl 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fortune-scroll.is-redrawing {
+    animation: scrollFlutter 0.34s ease;
+}
+
+@keyframes scrollUnfurl {
+    from { opacity: 0; transform: scaleY(0.35) translateY(16px); }
+    to { opacity: 1; transform: scaleY(1) translateY(0); }
+}
+
+@keyframes scrollFlutter {
+    0% { opacity: 1; transform: scale(1); }
+    45% { opacity: 0.55; transform: scale(0.96); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+.scroll-roller {
+    width: 106%;
+    height: 15px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #ffe7a4 0%, #c8892c 48%, #73420e 100%);
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.5),
+        inset 0 1px 2px rgba(255, 250, 224, 0.7);
+    position: relative;
+    z-index: 2;
+}
+
+.scroll-roller::before,
+.scroll-roller::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff5cc, #a86818);
+}
+
+.scroll-roller::before { left: 4px; }
+.scroll-roller::after { right: 4px; }
+
+.scroll-paper {
+    width: 96%;
+    padding: 12px;
+    background:
+        radial-gradient(circle at 18% 16%, rgba(255, 214, 118, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 82% 84%, rgba(255, 198, 92, 0.12) 0%, transparent 42%),
+        linear-gradient(180deg, #7e131b 0%, #5e0d15 55%, #480911 100%);
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.62);
+}
+
+.scroll-inner-border {
+    border: 1px solid rgba(243, 194, 94, 0.52);
+    outline: 1px solid rgba(243, 194, 94, 0.22);
+    outline-offset: -5px;
+    padding: 24px 22px 22px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 13px;
+}
+
+.scroll-badge-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.fortune-seal {
+    display: inline-block;
+    padding: 3px 10px;
+    border: 1.5px solid #f5cb74;
+    border-radius: 4px;
+    background: rgba(196, 30, 28, 0.72);
+    color: #fff2c6;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    box-shadow: 0 0 12px rgba(243, 194, 94, 0.25);
+}
+
+.fortune-year-tag {
+    font-size: 0.82rem;
+    letter-spacing: 0.22em;
+    color: rgba(255, 232, 178, 0.78);
+}
+
+.fortune-title {
+    font-size: clamp(1.75rem, 6vw, 2.25rem);
+    font-weight: 600;
+    letter-spacing: 0.34em;
+    padding-left: 0.34em;
+    background: linear-gradient(180deg, #fffdf2 0%, #ffe6a0 55%, #e6a944 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 14px rgba(243, 194, 94, 0.45));
+}
+
+.fortune-poem {
+    font-size: clamp(0.98rem, 2.8vw, 1.08rem);
+    line-height: 1.9;
+    letter-spacing: 0.16em;
+    color: #fff7e6;
+}
+
+.fortune-divider {
+    width: 72%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(243, 194, 94, 0.7);
+    font-size: 0.75rem;
+}
+
+.fortune-divider::before,
+.fortune-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(243, 194, 94, 0.55), transparent);
+}
+
+.fortune-note {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 0.86rem;
+    line-height: 1.72;
+    letter-spacing: 0.06em;
+    color: rgba(255, 238, 204, 0.86);
+    padding: 0 4px;
+}
+
+.fortune-actions {
+    margin-top: 6px;
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    justify-content: center;
+}
+
+.fortune-actions button {
+    flex: 1;
+    max-width: 138px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.fortune-actions button:active {
+    transform: scale(0.96);
+}
+
+.btn-secondary {
+    background: rgba(255, 235, 184, 0.08);
+    border: 1px solid rgba(243, 194, 94, 0.48);
+    color: var(--gold-bright);
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 235, 184, 0.16);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #f6cf76 0%, #db9534 100%);
+    border: 1px solid #ffe9ad;
+    color: #3a080d;
+    font-weight: 600;
+    box-shadow: 0 4px 18px rgba(243, 194, 94, 0.35);
+}
+
+.btn-primary:hover {
+    box-shadow: 0 6px 24px rgba(243, 194, 94, 0.55);
+    transform: translateY(-1px);
+}
+
+/* ============================================
+   底部求签轻入口与国风浪漫祝福语
+   ============================================ */
+#springFooter {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    z-index: 50;
+    text-align: center;
+    pointer-events: none;
+    padding: 0 20px;
+}
+
+.blessing-container {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    max-width: 700px;
+}
+
+.fortune-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    border: 1px solid rgba(243, 194, 94, 0.46);
+    background: linear-gradient(135deg, rgba(138, 22, 26, 0.62) 0%, rgba(44, 10, 18, 0.68) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--gold-bright);
+    font-family: inherit;
+    font-size: clamp(0.84rem, 2.2vw, 0.94rem);
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35), 0 0 18px rgba(243, 194, 94, 0.2);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.fortune-pill:hover {
+    border-color: var(--gold-bright);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.4), 0 0 24px rgba(243, 194, 94, 0.42);
+    transform: translateY(-2px);
+}
+
+.fortune-pill:active {
+    transform: scale(0.96);
+}
+
+.pill-spark {
+    color: var(--gold-warm);
+    font-size: 0.8em;
+}
+
+.blessing {
+    font-size: clamp(0.96rem, 2.9vw, 1.32rem);
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: var(--text-white);
+    text-shadow:
+        0 0 12px rgba(255, 232, 178, 0.56),
+        0 0 28px rgba(201, 43, 36, 0.4);
+    line-height: 1.58;
+    animation: gentleBreath 4.4s ease-in-out infinite;
+}
+
+.interaction-hint {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: clamp(0.7rem, 1.8vw, 0.8rem);
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: rgba(255, 235, 184, 0.54);
+    transition: opacity 0.8s ease;
+    animation: hintGlow 3.8s ease-in-out infinite;
+}
+
+.interaction-hint.is-faded {
+    opacity: 0.28;
+    animation: none;
+}
+
+@keyframes gentleBreath {
+    0%, 100% { opacity: 0.92; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-2px); }
+}
+
+@keyframes hintGlow {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.72; }
+}
+
+/* ============================================
+   响应式适配
+   ============================================ */
+@media (max-width: 768px) {
+    #springUI {
+        top: calc(14px + env(safe-area-inset-top, 0px));
+        right: calc(14px + env(safe-area-inset-right, 0px));
+    }
+
+    .spring-controls { gap: 10px; }
+
+    .spring-controls button {
+        width: 38px;
+        height: 38px;
+        padding: 9px;
+    }
+
+    #springHeader {
+        top: calc(64px + env(safe-area-inset-top, 0px));
+        padding: 0 20px;
+    }
+
+    .spring-subtitle::before,
+    .spring-subtitle::after {
+        width: 22px;
+    }
+
+    #springFooter {
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (max-width: 420px) {
+    .spring-subtitle { letter-spacing: 0.24em; }
+    .spring-subtitle::before,
+    .spring-subtitle::after { width: 14px; }
+    .blessing { font-size: 0.92rem; letter-spacing: 0.08em; }
+}

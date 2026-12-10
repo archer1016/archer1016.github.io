@@ -1,0 +1,98 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>元旦跨年 · Our Love Story</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="favicon.svg">
+    <link href="css/newyear.css?v=1" rel="stylesheet" type="text/css">
+</head>
+<body>
+    <div id="newyearContainer">
+        <!-- 主 2D Canvas：深空繁星、Sky Glow、双层烟花流光、Particle Numeral 与 Horizon Reflection -->
+        <canvas id="newyearCanvas"></canvas>
+
+        <!-- 右上角极简金色 SVG 控件 -->
+        <div id="newyearUI">
+            <div class="newyear-controls">
+                <button id="replayCountdown" type="button" title="重温 10 秒跨年" aria-label="重温 10 秒跨年">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                        <path d="M12 7v5l3 2"/>
+                    </svg>
+                </button>
+                <button id="exportCard" type="button" title="保存新年贺卡" aria-label="保存新年贺卡">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                </button>
+                <button id="toggleAudio" type="button" title="音乐与烟花音效开关" aria-label="音乐与烟花音效开关" class="music-off">
+                    <svg class="music-on-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 18V5l12-2v13"/>
+                        <circle cx="6" cy="18" r="3"/>
+                        <circle cx="18" cy="16" r="3"/>
+                    </svg>
+                    <svg class="music-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 18V5l12-2v13"/>
+                        <circle cx="6" cy="18" r="3"/>
+                        <circle cx="18" cy="16" r="3"/>
+                        <line x1="2" y1="2" x2="22" y2="22" stroke-width="2.1"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 顶部阶段副标题 -->
+        <header id="phaseHeader">
+            <div class="phase-subtitle" id="phaseSubtitle">Countdown to 2027</div>
+        </header>
+
+        <!-- Countdown Phase 实时倒计时面板（最后 10 秒与庆典态自动淡出） -->
+        <main id="countdownOverlay">
+            <div class="countdown-panel" id="countdownPanel">
+                <div class="countdown-target" id="countdownTarget">距离 2027 年还有</div>
+                <div class="countdown-grid" role="timer" aria-live="off">
+                    <div class="time-card">
+                        <span class="time-value" id="cdDays">00</span>
+                        <span class="time-label">天</span>
+                    </div>
+                    <span class="time-sep" aria-hidden="true">:</span>
+                    <div class="time-card">
+                        <span class="time-value" id="cdHours">00</span>
+                        <span class="time-label">时</span>
+                    </div>
+                    <span class="time-sep" aria-hidden="true">:</span>
+                    <div class="time-card">
+                        <span class="time-value" id="cdMinutes">00</span>
+                        <span class="time-label">分</span>
+                    </div>
+                    <span class="time-sep" aria-hidden="true">:</span>
+                    <div class="time-card">
+                        <span class="time-value" id="cdSeconds">00</span>
+                        <span class="time-label">秒</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 底部浪漫祝福语 -->
+        <footer id="newyearFooter">
+            <div class="blessing-container">
+                <p class="blessing" id="blessingText">倒数每一秒，只为和你奔赴下一个四季</p>
+                <p class="interaction-hint" id="interactionHint">轻点夜空放烟花 · 右上角可重温 10 秒跨年</p>
+            </div>
+        </footer>
+
+        <!-- 背景音乐（Kevin MacLeod - Heartwarming, CC BY 4.0） -->
+        <audio id="newyearMusic" loop preload="auto">
+            <source src="newyear-music.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <script src="js/newyear.js?v=1"></script>
+</body>
+</html>

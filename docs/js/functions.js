@@ -40,10 +40,106 @@ function isValentinePeriod(date) {
 // 导出到全局
 window.isValentinePeriod = isValentinePeriod;
 
+// 元旦跨年展示时间配置与判断（12月28日-次年1月3日）
+var NewYearConfig = {
+	startMonth: 11, // 12月（0-11）
+	startDay: 28,
+	endMonth: 0,    // 次年1月
+	endDay: 3
+};
+
+function isNewYearPeriod(date) {
+	var d = date || new Date();
+	var m = d.getMonth();
+	var day = d.getDate();
+	return (m === NewYearConfig.startMonth && day >= NewYearConfig.startDay) ||
+		(m === NewYearConfig.endMonth && day <= NewYearConfig.endDay);
+}
+
+// 导出到全局
+window.isNewYearPeriod = isNewYearPeriod;
+
+// 农历新年（春节）动态历法判定（除夕前 1 天至正月初六）
+var LunarNewYearFallback = {
+	2026: [2, 17], 2027: [2, 6], 2028: [1, 26], 2029: [2, 13], 2030: [2, 3],
+	2031: [1, 23], 2032: [2, 11], 2033: [1, 31], 2034: [2, 19], 2035: [2, 8],
+	2036: [1, 28], 2037: [2, 15], 2038: [2, 4], 2039: [1, 24], 2040: [2, 12]
+};
+var lunarNewYearCache = {};
+
+function getLunarNewYearDate(year) {
+	if (lunarNewYearCache[year]) return lunarNewYearCache[year];
+	var resolved = null;
+	// 优先使用权威紫金山天文台精确初一日期（避免 2027 年等临近午夜朔望时浏览器 ICU 偏差 1 天）
+	if (LunarNewYearFallback[year]) {
+		var exact = LunarNewYearFallback[year];
+		resolved = new Date(year, exact[0] - 1, exact[1], 0, 0, 0, 0);
+	}
+	if (!resolved && typeof Intl !== 'undefined' && Intl.DateTimeFormat) {
+		try {
+			var fmt = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', { timeZone: 'Asia/Shanghai', month: 'numeric', day: 'numeric' });
+			for (var m = 0; m <= 1 && !resolved; m++) {
+				for (var d = 1; d <= 31; d++) {
+					var probe = new Date(year, m, d, 12, 0, 0);
+					if (probe.getMonth() !== m) continue;
+					var parts = fmt.formatToParts(probe);
+					var lm = '', ld = '';
+					for (var i = 0; i < parts.length; i++) {
+						if (parts[i].type === 'month') lm = parts[i].value;
+						if (parts[i].type === 'day') ld = parts[i].value;
+					}
+					if ((lm === '正月' || lm === '1') && ld === '1') {
+						resolved = new Date(year, m, d, 0, 0, 0, 0);
+						break;
+					}
+				}
+			}
+		} catch (_err) {
+			resolved = null;
+		}
+	}
+	if (resolved) lunarNewYearCache[year] = resolved;
+	return resolved;
+}
+
+function isLunarNewYearPeriod(date) {
+	var d = date || new Date();
+	var cny = getLunarNewYearDate(d.getFullYear());
+	if (!cny) return false;
+	var cur = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+	var diffDays = Math.round((cur.getTime() - cny.getTime()) / 86400000);
+	return diffDays >= -2 && diffDays <= 5;
+}
+
+// 统一解析当前生效的节日场景页面（撞期规则：2 月 14 日优先情人节，其余重叠日优先春节）
+function resolveActiveHolidayPage(date) {
+	var d = date || new Date();
+	if (d.getMonth() === 1 && d.getDate() === 14) {
+		return 'valentine.html';
+	}
+	if (isLunarNewYearPeriod(d)) {
+		return 'spring.html';
+	}
+	if (isValentinePeriod(d)) {
+		return 'valentine.html';
+	}
+	if (isChristmasPeriod(d)) {
+		return 'xmas.html';
+	}
+	if (isNewYearPeriod(d)) {
+		return 'newyear.html';
+	}
+	return null;
+}
+
+window.getLunarNewYearDate = getLunarNewYearDate;
+window.isLunarNewYearPeriod = isLunarNewYearPeriod;
+window.resolveActiveHolidayPage = resolveActiveHolidayPage;
+
 $(function () {
 	function initLoveScene() {
 		// 节日场景已独立，在节日展示期内跳过爱心初始化
-		if (isChristmasPeriod(new Date()) || isValentinePeriod(new Date())) return;
+		if (resolveActiveHolidayPage(new Date())) return;
 
 		$loveHeart = $("#loveHeart");
 		offsetX = $loveHeart.width() / 2;
